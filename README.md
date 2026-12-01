@@ -3,7 +3,7 @@
 > **Kiroween 2026 — Resurrection category**
 
 **Live app:** https://vpgkotaro-jpg.github.io/revenant-rx/
-**Demo video:** VIDEO_URL
+**Demo video:** https://youtu.be/pmaSuoId4pE
 
 ## What it is
 
