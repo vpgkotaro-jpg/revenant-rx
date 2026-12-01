@@ -2,6 +2,9 @@
 
 > **Kiroween 2026 — Resurrection category**
 
+**Live app:** https://vpgkotaro-jpg.github.io/revenant-rx/
+**Demo video:** VIDEO_URL
+
 ## What it is
 
 Revenant Rx is an offline-first web app that generates a printable wallet-sized emergency medication card. You enter your medical profile once; the app produces a bilingual Japanese/English card with a QR code that encodes your data as plain text. Any phone camera can read the QR code — no network, no special app, no account.
@@ -23,6 +26,27 @@ Revenant Rx brings that card back as something a person will actually keep up to
 - **Staleness reminder**: if your saved data is 90 or more days old, the app shows a reminder to review and reprint.
 - **Medicine-change reminder**: if you edit any medicine field after a card was generated, the app prompts you to reprint.
 - **Overflow detection**: if your data is too long for a single QR code (> 997 bytes, the capacity of QR version 25 / ECC M in byte mode), the app identifies which fields are longest and does not generate an unreadable code.
+
+## How Kiro was used
+
+Kiro wrote this project from a one-page product brief ([BRIEF.md](BRIEF.md)), run with `kiro-cli chat`.
+
+**Spec-driven development.** From the brief, Kiro produced the spec in [`.kiro/specs/revenant-rx/`](.kiro/specs/revenant-rx/):
+- `requirements.md`: 11 requirement sections (form, saving, card generation, QR capacity, QR readability, bilingual labels, staleness, offline/PWA, accessibility, disclaimer, reset), 33 acceptance criteria in all.
+- `design.md`: the module layout, the plain-text payload format, the escaping rules, and five correctness properties (P-1 to P-5).
+- `tasks.md`: 35 small implementation tasks, with each testable unit followed by its test task.
+
+Before any code was written, a second Kiro session revised the spec: it replaced short field codes with readable keys (a tired responder reads the QR text on a phone screen), made the 90-day staleness rule a pure function `isStale(savedAt, now)` so it can be tested, and chose a vendored MIT QR library. Kiro then implemented the tasks in order.
+
+**Steering.** [`.kiro/steering/`](.kiro/steering/) holds `product.md` (who the card is for, and the rule that the printed card is never spooky), `tech.md` (no framework, no build step, no network, Node test runner) and `structure.md` (one job per module). They kept the generated code inside these limits across sessions.
+
+**Property-based tests.** The design's correctness properties became `fast-check` tests: encode → decode round-trip (P-1), QR size limit (P-2), no field can inject a new line (P-3) or the header/trailer (P-4), and staleness is monotone (P-5). `npm test` runs 40 tests; all 40 pass.
+
+**Agent hooks.** [`.kiro/hooks/`](.kiro/hooks/) has two hooks: one runs the test suite when the encoder, decoder, QR or storage module changes, and one checks that the print stylesheet still produces a plain black-on-white card when `print.css` or `card.js` changes.
+
+## AI disclosure
+
+Kiro generated the spec, the steering files and the application code. Claude (Anthropic, via Claude Code) reviewed Kiro's output, fixed bugs it found (the print view, hidden banners, a stale service-worker cache), wrote the two hook files in Kiro's hook format, and helped write this README and the demo video captions. The sample data in the demo is fictional.
 
 ## Privacy
 
