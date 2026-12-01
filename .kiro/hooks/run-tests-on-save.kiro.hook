@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Run tests on save",
+  "description": "When a payload, QR or storage module changes, run the Node test suite so the encode/decode round-trip and the QR size limit are checked before the change is kept.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/encoder.js",
+      "src/decoder.js",
+      "src/qr.js",
+      "src/storage.js",
+      "test/*.test.js"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A core module was just edited. Run `npm test`. If any test fails, explain which property broke (round-trip, field injection, QR capacity, or staleness) and propose the smallest fix. Do not weaken or delete a test to make it pass."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Printed card stays plain",
+  "description": "The app UI is spooky, the printed card never is. When the card or print styles change, check that the print output is still black on white with no theme colors or decorations.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "styles/print.css",
+      "src/card.js"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The printed card or its print stylesheet changed. Read styles/print.css and src/card.js. Confirm that in print media only the card is visible, every element (including ::before and ::after) is black text on white, there are no theme colors, images or animations other than the QR code, and body text is at least 8pt. Report anything that breaks this rule from .kiro/steering/product.md."
+  }
+}

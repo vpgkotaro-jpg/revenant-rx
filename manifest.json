@@ -1,0 +1,25 @@
+{
+  "name": "Revenant Rx — 緊急薬カード",
+  "short_name": "Revenant Rx",
+  "description": "オフラインで使える緊急薬カード生成アプリ / Offline emergency medication card generator",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0804",
+  "theme_color": "#1a0d00",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

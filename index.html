@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Revenant Rx — 緊急薬カード生成アプリ / Emergency medication card generator. Offline-first, no server.">
+  <title>Revenant Rx — 緊急薬カード / Emergency Medication Card</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles/app.css">
+  <link rel="stylesheet" href="./styles/print.css">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <meta name="theme-color" content="#1a0d00">
+</head>
+<body>
+
+<!-- ============================================================
+     APP HEADER
+     ============================================================ -->
+<header class="app-header" role="banner">
+  <div class="header-inner">
+    <h1 class="app-title">
+      <span class="title-rx" aria-hidden="true">☩</span>
+      Revenant Rx
+      <span class="title-sub">緊急薬カード / Emergency Medication Card</span>
+    </h1>
+    <p class="app-tagline">紙のお薬手帳を、いつでも印刷できる形で。<br>The paper medicine card — resurrected.</p>
+  </div>
+</header>
+
+<!-- ============================================================
+     DISCLAIMER — persistent, visible
+     ============================================================ -->
+<aside class="disclaimer-banner" role="note" aria-label="Medical disclaimer">
+  <strong>⚠️ 免責事項 / Disclaimer:</strong>
+  このアプリは医療アドバイスを提供しません。すべての情報の正確性はご本人の責任となります。
+  This app does not provide medical advice. The user is solely responsible for the accuracy of all entered content.
+</aside>
+
+<!-- ============================================================
+     STATUS / BANNERS
+     ============================================================ -->
+<div id="banner-stale" class="banner banner-warning" role="alert" hidden></div>
+<div id="banner-reprint" class="banner banner-info" role="alert" hidden></div>
+<div id="overflow-warning" class="overflow-warning" role="alert" hidden></div>
+<div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="app-main">
+
+  <!-- ---- Form ---- -->
+  <section class="form-section" aria-labelledby="form-heading">
+    <h2 id="form-heading" class="section-title">医療情報を入力 / Enter your medical information</h2>
+
+    <form id="main-form" novalidate>
+
+      <!-- Personal -->
+      <fieldset class="field-group">
+        <legend>基本情報 / Personal Information</legend>
+
+        <div class="field-row">
+          <label for="field-name">氏名 / Display Name <span class="optional">(任意 / optional)</span></label>
+          <input id="field-name" type="text" name="name" autocomplete="name"
+                 placeholder="田中 花子" aria-describedby="name-hint">
+          <span id="name-hint" class="field-hint">カードに印刷されます / Printed on card</span>
+        </div>
+
+        <div class="field-row">
+          <label for="field-birth">生年月日 / Date of Birth <span class="optional">(任意 / optional)</span></label>
+          <input id="field-birth" type="date" name="birth" autocomplete="bday">
+        </div>
+
+        <div class="field-row">
+          <label for="field-blood">血液型 / Blood Type <span class="optional">(任意 / optional)</span></label>
+          <select id="field-blood" name="blood">
+            <option value="">— 未選択 / Not selected —</option>
+            <option value="A+">A+</option>
+            <option value="A-">A−</option>
+            <option value="B+">B+</option>
+            <option value="B-">B−</option>
+            <option value="O+">O+</option>
+            <option value="O-">O−</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB−</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label for="field-lang">表示言語 / Preferred Language</label>
+          <select id="field-lang" name="lang">
+            <option value="ja">日本語 (Japanese first)</option>
+            <option value="en">English (English first)</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <!-- Allergies -->
+      <fieldset class="field-group">
+        <legend>アレルギー / Allergies</legend>
+        <div id="allergy-rows" class="repeating-container" aria-label="Allergy entries"></div>
+        <button type="button" id="btn-add-allergy" class="btn btn-add">
+          ＋ アレルギーを追加 / Add allergy
+        </button>
+      </fieldset>
+
+      <!-- Medicines -->
+      <fieldset class="field-group">
+        <legend>現在の薬 / Current Medicines</legend>
+        <div id="medicine-rows" class="repeating-container" aria-label="Medicine entries"></div>
+        <button type="button" id="btn-add-medicine" class="btn btn-add">
+          ＋ 薬を追加 / Add medicine
+        </button>
+      </fieldset>
+
+      <!-- Conditions and Contact -->
+      <fieldset class="field-group">
+        <legend>その他 / Other</legend>
+
+        <div class="field-row">
+          <label for="field-condition">病名・既往症 / Conditions <span class="optional">(任意 / optional)</span></label>
+          <textarea id="field-condition" name="condition" rows="3"
+                    placeholder="例: 2型糖尿病、高血圧 / e.g. Type 2 diabetes, Hypertension"></textarea>
+        </div>
+
+        <div class="field-row">
+          <label for="field-contact">緊急連絡先 / Emergency Contact <span class="optional">(任意 / optional)</span></label>
+          <input id="field-contact" type="text" name="contact"
+                 placeholder="例: 田中 一郎 000-0000-0000">
+        </div>
+      </fieldset>
+
+      <!-- Action buttons -->
+      <div class="action-row" role="group" aria-label="Card actions">
+        <button type="button" id="btn-generate" class="btn btn-primary">
+          🔮 カードを生成 / Generate Card
+        </button>
+        <button type="button" id="btn-save" class="btn btn-secondary">
+          💾 保存 / Save
+        </button>
+        <button type="button" id="btn-print" class="btn btn-secondary">
+          🖨 印刷 / Print
+        </button>
+        <button type="button" id="btn-clear" class="btn btn-danger">
+          🗑 全削除 / Clear All
+        </button>
+      </div>
+
+    </form>
+  </section><!-- /form-section -->
+
+  <!-- ---- Tombstone empty state ---- -->
+  <section id="tombstone" class="tombstone-state" aria-label="Empty state tombstone" hidden>
+    <div class="tombstone-stone" role="img" aria-label="Tombstone illustration">
+      <div class="tombstone-arch" aria-hidden="true"></div>
+      <div class="tombstone-text">
+        <p class="tombstone-rip">R.I.P.</p>
+        <p class="tombstone-epitaph">Here lies your<br>medication list.<br><span class="tombstone-last-seen">Last seen: never.</span></p>
+      </div>
+    </div>
+    <p class="tombstone-hint">情報を入力して「カードを生成」を押すと、ここにカードが表示されます。<br>Fill in the form above and press Generate to resurrect your card.</p>
+  </section>
+
+  <!-- ---- Card preview ---- -->
+  <section id="card-preview-section" aria-labelledby="card-preview-heading">
+    <h2 id="card-preview-heading" class="section-title">カードプレビュー / Card Preview</h2>
+    <div id="card-preview-wrapper" class="card-preview" hidden aria-live="polite" aria-atomic="true">
+      <!-- renderCard() output inserted here by card.js -->
+    </div>
+  </section>
+
+</main><!-- /app-main -->
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="app-footer" role="contentinfo">
+  <p>Revenant Rx — データはデバイスのみに保存されます。サーバーへの送信はありません。<br>
+  All data stays on your device. Nothing is sent to any server.</p>
+  <p>MIT License — Kotaro Kurosaki 2026</p>
+</footer>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

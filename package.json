@@ -1,0 +1,14 @@
+{
+  "name": "revenant-rx",
+  "version": "1.0.0",
+  "description": "Offline-first printable emergency medication card generator",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "fast-check": "^3",
+    "qrcode-generator": "^1"
+  },
+  "license": "MIT"
+}
